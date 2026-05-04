@@ -1,0 +1,27 @@
+{
+	email {$ACME_EMAIL}
+}
+
+keycloak.{$DOMAIN} {
+	tls {
+		dns route53
+	}
+
+	reverse_proxy keycloak:8080
+}
+
+openwebui.{$DOMAIN} {
+	tls {
+		dns route53
+	}
+
+	reverse_proxy openwebui:8080
+}
+
+portainer.{$DOMAIN} {
+	tls {
+		dns route53
+	}
+
+	reverse_proxy portainer:9000
+}

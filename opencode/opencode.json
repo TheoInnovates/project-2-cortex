@@ -1,0 +1,92 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "permission": "allow",
+
+  "model": "coder-main/Qwen/Qwen3-Coder-Next-FP8",
+  "small_model": "coder-small/Qwen/Qwen3-4B-AWQ",
+
+  "provider": {
+    "coder-main": {
+      "name": "Coder Main",
+      "npm": "@ai-sdk/openai-compatible",
+      "models": {
+        "Qwen/Qwen3-Coder-Next-FP8": {
+          "name": "Qwen3-Coder-Next"
+        }
+      },
+      "options": {
+        "baseURL": "http://spark-d5dd:8001/v1",
+        "apiKey": "local-vllm-key"
+      }
+    },
+    "coder-small": {
+      "name": "Coder Small",
+      "npm": "@ai-sdk/openai-compatible",
+      "models": {
+        "Qwen/Qwen3-4B-AWQ": {
+          "name": "Qwen3-4B"
+        }
+      },
+      "options": {
+        "baseURL": "http://spark-d5dd:8002/v1",
+        "apiKey": "local-vllm-key"
+      }
+    },
+    "automator": {
+      "name": "Automator",
+      "npm": "@ai-sdk/openai-compatible",
+      "models": {
+        "Qwen/Qwen3-32B-AWQ": {
+          "name": "Qwen3-32B"
+        }
+      },
+      "options": {
+        "baseURL": "http://spark-06ad:8002/v1",
+        "apiKey": "local-vllm-key",
+        "timeout": 600000,
+        "chunkTimeout": 30000
+      }
+    }
+  },
+
+  "agent": {
+    "plan": {
+      "model": "coder-main/Qwen/Qwen3-Coder-Next-FP8",
+      "description": "Analyse the codebase and produce a detailed implementation plan. No edits.",
+      "permission": {
+        "edit": "deny",
+        "bash": "deny"
+      }
+    },
+
+    "build": {
+      "model": "coder-main/Qwen/Qwen3-Coder-Next-FP8",
+      "description": "Implement code changes with full edit and bash permissions",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow"
+      }
+    },
+
+    "automator": {
+      "model": "automator/Qwen/Qwen3-32B-AWQ",
+      "description": "Planning, structured task execution, repo analysis, and shell/task automation",
+      "temperature": 0.05,
+      "steps": 8,
+      "prompt": "You are an expert software architect and automation agent. Your strengths are high-level planning, structured task decomposition, repository analysis, and shell/task automation. Think step by step before acting. Prefer deterministic, auditable operations. Avoid unnecessary verbosity and do not overthink simple tasks."
+    },
+
+    "commit": {
+      "model": "automator/Qwen/Qwen3-32B-AWQ",
+      "description": "Generate high-quality git commit messages",
+      "temperature": 0.05,
+      "steps": 2,
+      "prompt": "Write concise Conventional Commits: type(scope): summary. Avoid extra explanation unless necessary.",
+      "permission": {
+        "edit": "deny",
+        "bash": "deny"
+      }
+    }
+  }
+}
