@@ -1,0 +1,41 @@
+# Environment files
+.env
+keycloak/.env
+openwebui/.env
+portainer/.env
+
+# Secrets — never commit real credentials
+secrets/
+!secrets/*.example
+
+# Caddy TLS certificates and state
+caddy/data/
+
+# HuggingFace model cache
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Jupyter
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Claude Code
+CLAUDE.md
+.claude/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

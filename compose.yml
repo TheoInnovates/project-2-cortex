@@ -1,0 +1,230 @@
+services:
+  caddy:
+    build:
+      context: ./caddy
+      dockerfile: Dockerfile
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - ./.env
+      - ./secrets/aws.env
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+
+  db:
+    image: postgres:16
+    container_name: postgres
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - edge
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.6.0
+    container_name: keycloak
+    restart: unless-stopped
+    command: start --import-realm
+    env_file:
+      - ./keycloak/.env
+    volumes:
+      - ./keycloak/ai-lab-realm.json:/opt/keycloak/data/import/ai-lab-realm.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && echo -e 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    networks:
+      - edge
+
+  keycloak-init:
+    image: quay.io/keycloak/keycloak:26.6.0
+    container_name: keycloak-init
+    restart: "no"
+    entrypoint: ["/bin/bash", "/init.sh"]
+    env_file:
+      - ./keycloak/.env
+    volumes:
+      - ./keycloak/init.sh:/init.sh:ro
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    networks:
+      - edge
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - edge
+
+  portainer-init:
+    image: curlimages/curl:latest
+    container_name: portainer-init
+    restart: "no"
+    entrypoint: ["/bin/sh", "/init.sh"]
+    env_file:
+      - ./.env
+      - ./portainer/.env
+    volumes:
+      - ./portainer/init.sh:/init.sh:ro
+    depends_on:
+      - portainer
+    networks:
+      - edge
+
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: openwebui
+    restart: unless-stopped
+    ports:
+      - "3000:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - ./openwebui/.env
+    volumes:
+      - openwebui_data:/app/backend/data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    networks:
+      - edge
+
+  ray-head:
+    image: nvcr.io/nvidia/vllm:26.03-py3
+    container_name: ray-head
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      VLLM_HOST_IP: "${HEAD_IP}"
+      GLOO_SOCKET_IFNAME: enp1s0f0np0
+      NCCL_SOCKET_IFNAME: enp1s0f0np0
+      RAY_memory_usage_threshold: "0.99"
+    command:
+      - bash
+      - -c
+      - "ray start --head --port=6379 --node-ip-address=${HEAD_IP} --block"
+    volumes:
+      - /tmp/ray:/tmp/ray
+    shm_size: "10gb"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  vllm-coder-main:
+    image: nvcr.io/nvidia/vllm:26.03-py3
+    container_name: vllm-coder-main
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - bash
+      - /workspace/start-coder-main.sh
+    env_file:
+      - ./.env
+    environment:
+      VLLM_HOST_IP: "${HEAD_IP}"
+      RAY_ADDRESS: "192.168.100.10:6379"
+      GLOO_SOCKET_IFNAME: enp1s0f0np0
+      NCCL_SOCKET_IFNAME: enp1s0f0np0
+      NCCL_DEBUG: INFO
+      NCCL_P2P_DISABLE: "1"
+      NCCL_SHM_DISABLE: "1"
+      VLLM_USE_RAY_COMPILED_DAG: "0"
+    depends_on:
+      ray-head:
+        condition: service_started
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+      - ./vllm/start-coder-main.sh:/workspace/start-coder-main.sh:ro
+      - /tmp/ray:/tmp/ray
+      - ./vllm/ray_executor.py:/usr/local/lib/python3.12/dist-packages/vllm/v1/executor/ray_executor.py:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    shm_size: "10gb"
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8001/health')\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+
+  vllm-coder-small:
+    image: nvcr.io/nvidia/vllm:26.03-py3
+    container_name: vllm-coder-small
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - bash
+      - /workspace/start-coder-small.sh
+    env_file:
+      - ./.env
+    environment:
+      VLLM_HOST_IP: "${HEAD_IP}"
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+      - ./vllm/start-coder-small.sh:/workspace/start-coder-small.sh:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    shm_size: "2gb"
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8002/health')\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 600s
+    depends_on:
+      vllm-coder-main:
+        condition: service_healthy
+
+volumes:
+  caddy_config:
+  postgres_data:
+  openwebui_data:
+  portainer_data:
+
+networks:
+  edge:
+    driver: bridge
