@@ -9,7 +9,10 @@ Metrics per model (averaged over N_RUNS):
   - TPS    : output tokens / total latency (tok/s)
 """
 
-import os, time, statistics, json
+import json
+import os
+import statistics
+import time
 import httpx
 
 # ── Config ────────────────────────────────────────────────────────────────────
