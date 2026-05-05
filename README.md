@@ -1,5 +1,10 @@
 # Cortex
 
+[![Secret Scan](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/secret-scan.yml)
+[![Lint](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/lint.yml/badge.svg)](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/lint.yml)
+[![Docker Compose Validate](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/docker-validate.yml/badge.svg)](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/docker-validate.yml)
+[![Trivy Security Scan](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/trivy.yml/badge.svg)](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/trivy.yml)
+
 A self-hosted AI coding platform running on two NVIDIA DGX Spark GB10 nodes. Cortex extends [Synapse (project-1)](../project-1-synapse/README.md) with dedicated model roles served by vLLM, a browser-based chat interface via OpenWebUI, and a fully configured [opencode](https://opencode.ai) environment for AI-assisted software development — all on-premises with no cloud dependency.
 
 ---
