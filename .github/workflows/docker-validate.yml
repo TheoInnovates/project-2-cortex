@@ -11,6 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Stub env files from examples
+        run: |
+          cp .env.example .env
+          cp keycloak/.env.example keycloak/.env
+          cp portainer/.env.example portainer/.env
+          cp openwebui/.env.example openwebui/.env
+          touch secrets/aws.env
+
       - name: Validate compose.yml
         run: docker compose -f compose.yml config --quiet
 
