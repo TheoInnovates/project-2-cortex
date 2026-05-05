@@ -1,5 +1,13 @@
 # Cortex
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![NVIDIA](https://img.shields.io/badge/NVIDIA-76B900?logo=nvidia&logoColor=white)
+![vLLM](https://img.shields.io/badge/vLLM-000000?logo=v&logoColor=white)
+![Ray](https://img.shields.io/badge/Ray-028CF0?logo=ray&logoColor=white)
+![Keycloak](https://img.shields.io/badge/Keycloak-4D4D4D?logo=keycloak&logoColor=white)
+
 [![Secret Scan](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/secret-scan.yml)
 [![Lint](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/lint.yml/badge.svg)](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/lint.yml)
 [![Docker Compose Validate](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/docker-validate.yml/badge.svg)](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/docker-validate.yml)
