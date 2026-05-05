@@ -21,7 +21,7 @@ if [ "$EXISTING" -eq 0 ]; then
   "$KCADM" create users \
     --target-realm master \
     -s "username=${KC_PERM_ADMIN_USERNAME}" \
-    -s email=REPLACE_WITH_ADMIN_EMAIL \
+    -s "email=${KC_PERM_ADMIN_EMAIL}" \
     -s firstName=Theodore \
     -s lastName=Forrester \
     -s enabled=true \
