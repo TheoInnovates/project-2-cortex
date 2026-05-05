@@ -17,7 +17,7 @@ jobs:
           cp keycloak/.env.example keycloak/.env
           cp portainer/.env.example portainer/.env
           cp openwebui/.env.example openwebui/.env
-          touch secrets/aws.env
+          mkdir -p secrets && touch secrets/aws.env
 
       - name: Validate compose.yml
         run: docker compose -f compose.yml config --quiet
