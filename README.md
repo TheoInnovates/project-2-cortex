@@ -7,6 +7,9 @@
 ![vLLM](https://img.shields.io/badge/vLLM-000000?logo=v&logoColor=white)
 ![Ray](https://img.shields.io/badge/Ray-028CF0?logo=ray&logoColor=white)
 ![Keycloak](https://img.shields.io/badge/Keycloak-4D4D4D?logo=keycloak&logoColor=white)
+![Caddy](https://img.shields.io/badge/Caddy-1F88C0?logo=caddy&logoColor=white)
+![OpenWebUI](https://img.shields.io/badge/Open_WebUI-000000?logo=openai&logoColor=white)
+![Portainer](https://img.shields.io/badge/Portainer-13BEF9?logo=portainer&logoColor=white)
 
 [![Secret Scan](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/secret-scan.yml)
 [![Lint](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/lint.yml/badge.svg)](https://github.com/TheoInnovates/project-2-cortex/actions/workflows/lint.yml)
