@@ -1,0 +1,24 @@
+name: Trivy Security Scan
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  trivy:
+    name: trivy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build Caddy image
+        run: docker build -t caddy-local ./caddy
+
+      - name: Scan for vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: caddy-local
+          format: table
+          exit-code: 1
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
